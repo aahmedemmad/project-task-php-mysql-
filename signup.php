@@ -40,9 +40,9 @@ include 'inc/auth.php';
           <button type="submit" name="register" class="btn btn-primary btn-block enter-btn">Signup</button>
         </div>
         <div class="d-flex">
-          <button class="btn btn-facebook col me-2">
+          <button type="button" class="btn btn-facebook col me-2">
             <i class="mdi mdi-facebook"></i> Facebook </button>
-          <button class="btn btn-google col">
+          <button type="button" class="btn btn-google col">
             <i class="mdi mdi-google-plus"></i> Google plus </button>
         </div>
         <p class="sign-up text-center">Already have an Account?<a href="login.php"> Login</a></p>

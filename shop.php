@@ -8,8 +8,8 @@ require_once 'config/db.php';
 
 $perPage = 3 ; 
 
-$page = filter_input(INPUT_GET, 'page', FILTER_VALIDATE_INT);
-if (!$page || $page < 1) {
+$page = (int) ($_GET['page'] ?? 1) ;
+if ($page < 1) {
     $page = 1;
 }
 
@@ -18,15 +18,18 @@ $countSql = "select count(*) as total from products where is_active = 1";
 $countResult = mysqli_query($conn , $countSql);
 $totalProducts = mysqli_fetch_assoc($countResult)['total'];
 
-$totalPages = max(1, (int) ceil($totalProducts / $perPage));
-$page = min($page, $totalPages);
+$totalPages = ceil($totalProducts / $perPage); 
+
+if ($totalPages > 0 && $page > $totalPages) {
+    $page = $totalPages;
+}
 
 // Ajax (javascript) 
 // offset 
         // = 3 - 1 = 2  * 3 = 6 (ignore 6 products)
 $offset = ($page - 1) * $perPage; 
 // query 
-$sql = "select * from products where is_active = 1 order by id asc limit $perPage offset $offset";
+$sql = "select * from products where is_active = 1 limit $perPage offset $offset";
 
 $products = mysqli_query($conn , $sql);
 
@@ -86,17 +89,10 @@ $products = mysqli_query($conn , $sql);
 
 
 
-<?php if ($page > 1): ?>
-    <a href="shop.php?page=<?= $page - 1 ?>"><i class="fas fa-long-arrow-alt-left"></i></a>
-<?php endif; ?>
-
 <?php for($i=1 ; $i<=$totalPages ; $i++) :?>
     <a href="shop.php?page=<?= $i ?>"><?= $i ?></a>
 <?php endfor; ?>
-
-<?php if ($page < $totalPages): ?>
-    <a href="shop.php?page=<?= $page + 1 ?>"><i class="fas fa-long-arrow-alt-right"></i></a>
-<?php endif; ?>
+    <a href="# "><i class="fas fa-long-arrow-alt-right "></i></a>
 
 </section>
 

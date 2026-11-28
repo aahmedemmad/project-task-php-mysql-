@@ -1,32 +1,24 @@
-
 <?php
 require_once 'config/db.php';
-$id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+$id = (int) ($_GET['id'] ?? 0);
 
-if (!$id) {
-    header('Location: shop.php');
-    exit;
-}
-
-$sql = "select products.* , categories.name as category_name
-from products
-join categories
+$sql = "select products.* , categories.name as category_name 
+from products 
+left join categories 
 ON products.category_id = categories.id
-where products.id = ? and products.is_active = 1
-limit 1";
+where products.id = $id";
 
-$stmt = mysqli_prepare($conn, $sql);
-mysqli_stmt_bind_param($stmt, "i", $id);
-mysqli_stmt_execute($stmt);
-$result = mysqli_stmt_get_result($stmt);
-$product = mysqli_fetch_assoc($result);
 
+
+$result = mysqli_query($conn  , $sql);
+
+$product = mysqli_fetch_assoc($result); 
+
+// لو المنتج مش موجود، رجّع المستخدم لصفحة المتجر
 if (!$product) {
-    header('Location: shop.php');
-    exit;
+    header('location:shop.php');
+    exit();
 }
-
-
 
 include 'inc/header.php' 
 ?>
@@ -43,6 +35,7 @@ include 'inc/header.php'
             <h2> <?= $product['price'] ?>EGP</h2>
             <p>Available Qty : <?= $product['quantity'] ?></p>
         
+                <?php if ($product['quantity'] > 0): ?>
                 <form action="handle/handleAddToCart.php" method="POST">
                     <input type="hidden"
                         name="id"
@@ -56,8 +49,9 @@ include 'inc/header.php'
                         Add To Cart
                     </button>
                 </form>
-            
+                <?php else: ?>
                 <p>Out of Stock</p>
+                <?php endif; ?>
             
             <h4>Product Details</h4>
             <span>Lorem ipsum dolor sit amet consectetur adipisicing elit. Quo animi voluptate dolor aut sed voluptatibus eveniet vel eius perspiciatis natus ipsa consequatur aliquam fugiat quod, inventore deleniti voluptates veritatis magni doloremque rerum sit voluptas adipisci! Eum minus assumenda quaerat repudiandae libero fuga maxime minima doloremque modi numquam expedita, blanditiis iure.</span>
