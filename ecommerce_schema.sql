@@ -187,8 +187,8 @@ ON DUPLICATE KEY UPDATE name = VALUES(name);
 SET @cat_id = (SELECT id FROM categories WHERE name = 'ملابس' LIMIT 1);
 
 INSERT INTO products (category_id, title, description, price, quantity, image, is_active) VALUES
-(@cat_id, 'تيشيرت قطن', 'تيشيرت قطن مريح', 349.00, 20, NULL, TRUE),
-(@cat_id, 'بنطلون جينز', 'بنطلون جينز كلاسيك', 799.00, 15, NULL, TRUE),
-(@cat_id, 'هودي', 'هودي شتوي دافئ', 899.00, 10, NULL, TRUE),
-(@cat_id, 'قميص', 'قميص كاجوال', 549.00, 25, NULL, TRUE),
-(@cat_id, 'جاكيت', 'جاكيت شتوي', 1499.00, 8, NULL, TRUE);
+(@cat_id, 'تيشيرت قطن', 'تيشيرت قطن مريح', 349.00, 20, 'tshirt.jpg', TRUE),
+(@cat_id, 'بنطلون جينز', 'بنطلون جينز كلاسيك', 799.00, 15, 'jeans.jpg', TRUE),
+(@cat_id, 'هودي', 'هودي شتوي دافئ', 899.00, 10, 'hoodie.jpg', TRUE),
+(@cat_id, 'قميص', 'قميص كاجوال', 549.00, 25, 'shirt.jpg', TRUE),
+(@cat_id, 'جاكيت', 'جاكيت شتوي', 1499.00, 8, 'jacket.jpg', TRUE);
