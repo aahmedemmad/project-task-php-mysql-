@@ -1,23 +1,37 @@
 <?php
+
 session_start();
+
 
 require_once 'config/db.php';
 
+
 /** @var mysqli $conn */
 
+
 if (!isset($_SESSION['logged_user'])) {
+
     header('Location: login.php');
+
     exit();
+
 }
+
 
 $userId = $_SESSION['logged_user']['id'];
 
+
 $orderId = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 
+
 if (!$orderId) {
+
     header('Location: myOrders.php');
+
     exit();
+
 }
+
 $sql = "SELECT * FROM orders WHERE id = ? AND user_id = ?";
 
 $stmt = mysqli_prepare($conn, $sql);
@@ -30,10 +44,15 @@ $result = mysqli_stmt_get_result($stmt);
 
 $order = mysqli_fetch_assoc($result);
 
+
 if (!$order) {
+
     header('Location: myOrders.php');
+
     exit();
+
 }
+
 $sql = "SELECT * FROM order_items WHERE order_id = ?";
 
 $stmt = mysqli_prepare($conn, $sql);
@@ -45,7 +64,9 @@ mysqli_stmt_execute($stmt);
 $result = mysqli_stmt_get_result($stmt);
 
 $orderItems = mysqli_fetch_all($result, MYSQLI_ASSOC);
+
 ?>
+
 <?php include 'inc/header.php'; ?>
 
 <div class="container mt-5">
@@ -53,6 +74,7 @@ $orderItems = mysqli_fetch_all($result, MYSQLI_ASSOC);
     <h2>Order Details #<?= htmlspecialchars($order['id']) ?></h2>
 
     <div class="card mt-4 p-3">
+
         <h4>Order Information</h4>
 
         <p><strong>Customer:</strong>
@@ -82,35 +104,53 @@ $orderItems = mysqli_fetch_all($result, MYSQLI_ASSOC);
         <p><strong>Total:</strong>
             <?= htmlspecialchars($order['total']) ?> EGP
         </p>
+
     </div>
 
-</div>
+    <h4 class="mt-4">Products</h4>
 
-<?php include 'inc/footer.php'; ?>
-<h4 class="mt-4">Products</h4>
+    <table class="table table-bordered mt-3">
 
-<table class="table table-bordered mt-3">
-    <thead>
-        <tr>
-            <th>Product</th>
-            <th>Price</th>
-            <th>Quantity</th>
-            <th>Subtotal</th>
-        </tr>
-    </thead>
+        <thead>
 
-    <tbody>
-        <?php foreach ($orderItems as $item): ?>
             <tr>
-                <td><?= htmlspecialchars($item['product_title']) ?></td>
-                <td><?= htmlspecialchars($item['unit_price']) ?> EGP</td>
-                <td><?= htmlspecialchars($item['quantity']) ?></td>
-                <td>
-                    <?= htmlspecialchars($item['unit_price'] * $item['quantity']) ?> EGP
-                </td>
+
+                <th>Product</th>
+
+                <th>Price</th>
+
+                <th>Quantity</th>
+
+                <th>Subtotal</th>
+
             </tr>
-        <?php endforeach; ?>
-    </tbody>
-</table>
+
+        </thead>
+
+        <tbody>
+
+            <?php foreach ($orderItems as $item): ?>
+
+                <tr>
+
+                    <td><?= htmlspecialchars($item['product_title']) ?></td>
+
+                    <td><?= htmlspecialchars($item['unit_price']) ?> EGP</td>
+
+                    <td><?= htmlspecialchars($item['quantity']) ?></td>
+
+                    <td>
+                        <?= htmlspecialchars($item['unit_price'] * $item['quantity']) ?> EGP
+                    </td>
+
+                </tr>
+
+            <?php endforeach; ?>
+
+        </tbody>
+
+    </table>
+
+</div>
 
 <?php include 'inc/footer.php'; ?>
