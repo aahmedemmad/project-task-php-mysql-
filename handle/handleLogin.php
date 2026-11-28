@@ -1,15 +1,13 @@
 <?php
 session_start();
 require_once '../config/db.php';
-/** @var mysqli $conn */
-
 // check method
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('location:../login.php');
     exit;
 }
 
-$email =  trim($_POST['email']) ?? '';
+$email =  trim($_POST['email'] ?? '');
 $password = $_POST['password'] ?? '';
 
 $errors = [];
@@ -49,5 +47,4 @@ $_SESSION['email'] = $email ;
 
 header('location:../login.php');
 exit();
-
 
