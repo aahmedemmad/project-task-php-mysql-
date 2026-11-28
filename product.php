@@ -1,24 +1,31 @@
 <?php
 require_once 'config/db.php';
-$id = (int) ($_GET['id'] ?? 0);
 
-$sql = "select products.* , categories.name as category_name 
-from products 
-left join categories 
-ON products.category_id = categories.id
-where products.id = $id";
+$id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 
-
-
-$result = mysqli_query($conn  , $sql);
-
-$product = mysqli_fetch_assoc($result); 
-
-// لو المنتج مش موجود، رجّع المستخدم لصفحة المتجر
-if (!$product) {
-    header('location:shop.php');
-    exit();
+if (!$id) {
+    header('Location: shop.php');
+    exit;
 }
+
+$sql = "select products.* , categories.name as category_name
+from products
+join categories
+ON products.category_id = categories.id
+where products.id = ? and products.is_active = 1
+limit 1";
+
+$stmt = mysqli_prepare($conn, $sql);
+mysqli_stmt_bind_param($stmt, "i", $id);
+mysqli_stmt_execute($stmt);
+$result = mysqli_stmt_get_result($stmt);
+$product = mysqli_fetch_assoc($result);
+
+if (!$product) {
+    header('Location: shop.php');
+    exit;
+}
+
 
 include 'inc/header.php' 
 ?>
